@@ -191,16 +191,20 @@ void dlstm_objective(
     double* dloss
 )
 {
+    // main_params only reach the loss through the hidden and cell values kept
+    // in state, so state must be active. Its own derivative is not needed.
+    double* dstate = (double*)calloc(2 * l * b, sizeof(double));
     __enzyme_autodiff(lstm_objective,
         enzyme_const, l,
         enzyme_const, c,
         enzyme_const, b,
         enzyme_dup, main_params, dmain_params,
         enzyme_dup, extra_params, dextra_params,
-        enzyme_const, state,
+        enzyme_dup, state, dstate,
         enzyme_const, sequence,
         enzyme_dupnoneed, loss, dloss
     );
+    free(dstate);
 }
 
 }
